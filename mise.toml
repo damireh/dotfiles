@@ -80,3 +80,16 @@ run = """
 /usr/libexec/PlistBuddy -c 'Print :"Window Settings":Smyck:name' ~/Library/Preferences/com.apple.Terminal.plist >/dev/null 2>&1 \
   || open "{{config_root}}/system/Smyck.terminal"
 """
+
+[tasks.spotlight-exclude]
+description = "Hide ~/Library and ~/Code from Spotlight"
+run = """
+p=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
+sudo /usr/libexec/PlistBuddy -c "Print :Exclusions" "$p" >/dev/null 2>&1 \
+  || sudo /usr/libexec/PlistBuddy -c "Add :Exclusions array" "$p"
+for d in "$HOME/Library" "$HOME/Code"; do
+  sudo /usr/libexec/PlistBuddy -c "Print :Exclusions" "$p" | grep -qxF "    $d" \
+    || sudo /usr/libexec/PlistBuddy -c "Add :Exclusions: string $d" "$p"
+done
+sudo killall mds
+"""
